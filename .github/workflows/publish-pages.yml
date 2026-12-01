@@ -11,21 +11,27 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       - name: Preparar o site
+        shell: bash
         run: |
           unzip -q "METAFIL_LDA_rectificado_com_paginas (2).zip" -d site
           test -f site/METAFIL_LDA/index.html
           test -d site/METAFIL_LDA/assets
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages
           path: site/METAFIL_LDA
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment
